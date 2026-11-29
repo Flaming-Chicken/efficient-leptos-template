@@ -34,6 +34,11 @@ jobs:
           targets: aarch64-linux-android,aarch64-apple-ios,aarch64-apple-ios-sim
           components: clippy
 
+      # The template repo's own tauri.conf.json still holds the {{project-name}} placeholder, which
+      # Tauri's mobile entry point cannot turn into a Rust name. Generated projects are unaffected.
+      - name: Fill in template placeholders
+        run: sed -i '' "s/{{project-name}}/${{ github.event.repository.name }}/g" crates/desktop/tauri.conf.json
+
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
 

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `release.yml`: a `v*` tag matching the workspace version builds every release type the project includes and attaches them to a draft GitHub release (a manual run uploads them as workflow artifacts only). Web: the site as a zip. Desktop: Tauri installers for Windows, macOS (arm64, x64) and Linux. Android: an APK, signed when the `ANDROID_KEYSTORE_*` secrets are set. iOS: a simulator build. A plan job skips the parts a project left out, and one publish job creates the release so parallel jobs never race.
+
 ### Changed
 - spodeian-core v3.3.0: native content stores now delete superseded data instead of keeping every version on disk.
 - Storage loads every item in one IndexedDB transaction and saves all changed and removed items in one transaction each (`spodeian-cache` 1.2 batch API), instead of one sequential transaction per item.
@@ -19,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `template.yml` CI generates the template in desktop and edge modes and lints and tests both; it is not copied into generated projects.
 
 ### Fixed
+- Every generated desktop app shared one Tauri identity (`com.yourdomain.appname`, "Leptos Desktop"), so their webview data folders and Android packages collided. `productName` and `identifier` now come from the project name (`com.example.<project-name>`).
+- This repo's Cloudflare deploy has failed since 2026-11-28: wrangler rejected the unrendered `name = "{{project-name}}"` before reading `--name`. The deploy step now fills in the name first, and it no longer requires the repository owner to be Spodeian, so generated projects with Cloudflare secrets deploy too.
 - The mobile build scripts only compiled `crates/desktop` into a bare library with cargo-ndk/`cargo build`, which nothing could load: there was no Android or Xcode project. They now run `cargo tauri android|ios init` once and `cargo tauri android|ios build` (arguments pass through), producing installable APK/AAB/IPA files.
 - The About page called mobile builds "Native Desktop Webview"; it now says "Native Webview". Tauri detection reuses `spodeian_web_utils::is_tauri_desktop` instead of a local copy.
 - `mobile.yml` runs clippy with warnings denied (it ran `cargo check`, which let warnings through) and also checks the iOS device target, not only the simulator.
@@ -29,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Generated projects take their own name in `wrangler.toml` and the `repository` URL instead of deploying over this template's Worker; this repo's own deploy passes `--name` from the repository name.
 
 ### Changed
+- `tauri.conf.json` no longer repeats the version: Tauri reads it from `crates/desktop/Cargo.toml`, which inherits the workspace version.
 - The desktop prompt is named `include_desktop` (was `include_tauri_desktop`), matching `efficient-egui-template`.
 - Desktop-only CI (CSR lint, CSR browser tests, Android/iOS checks) moved to `desktop.yml`, which edge-mode projects do not get; `ci.yml` browser tests now run the `hydrate` build.
 - `scripts/build-web.sh` also requires `_headers`, `sw.js` and `manifest.json` when the project ships them (from the edge template).

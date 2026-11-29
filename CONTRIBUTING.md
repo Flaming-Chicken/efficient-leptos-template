@@ -14,3 +14,7 @@ This repository is licensed under **PolyForm Noncommercial 1.0.0** (`PolyForm-No
 1. **License Grant:** By submitting a pull request, patch, or other contribution to this repository, you grant **Liam (https://github.com/Spodeian)** and recipients of software distributed by the project a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright and patent license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute your contributions under **PolyForm Noncommercial 1.0.0** as well as any separate commercial or dual license offered by the maintainer.
 2. **Originality & Authority (DCO):** You represent that each contribution is your original creation (or that you hold sufficient rights to grant the license above) and that you are legally entitled to submit it. Include `Signed-off-by: Name <email>` in commit messages when applicable.
 3. **No Obligation:** You retain copyright in your original contributions, and neither party is obligated to accept or use any submission.
+
+## Template placeholders
+
+`wrangler.toml` and `crates/desktop/tauri.conf.json` hold `{{project-name}}`, which cargo-generate fills in. CI in this repo fills it in before deploying (`static.yml`) and before the mobile check (`mobile.yml`). Desktop builds accept the raw placeholder, but Tauri's mobile entry point does not: to run `cargo tauri android dev` or `cargo tauri ios dev` in this repo, replace the placeholder in `tauri.conf.json` locally and do not commit that change.

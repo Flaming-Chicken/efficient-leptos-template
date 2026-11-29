@@ -172,6 +172,20 @@ cargo tauri build
 ```
 Bundles are written to `target/release/bundle/`. The desktop build does not precache anything (the placeholders in `sw.js` are left unfilled), because assets are served by Tauri.
 
+### Releases (`.github/workflows/release.yml`)
+Push a tag matching the workspace version in `Cargo.toml` (for example `git tag v0.2.3 && git push origin v0.2.3`). The workflow builds every release type the project includes and attaches them to a **draft** GitHub release for you to review and publish:
+
+| Release type | Artifact |
+|---|---|
+| Desktop | Tauri installers: Windows `.msi` and `.exe` (NSIS), macOS arm64 and x64 `.dmg`, Linux `.deb`, `.rpm` and `.AppImage` |
+| Web | the built site as `<name>-<version>-web.zip` |
+| Android | APK (`-unsigned.apk` without signing secrets) |
+| iOS | simulator `.app` as `-ios-simulator.zip` |
+
+Run the workflow by hand (**Actions → Release → Run workflow**) to build everything as workflow artifacts without tagging. A tag that does not match the version fails before anything is built.
+
+**Signing.** Android APKs are signed when the `ANDROID_KEYSTORE_BASE64` (a base64-encoded keystore), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets are set, and published as `-unsigned.apk` otherwise. Desktop builds are unsigned, so Windows SmartScreen and macOS Gatekeeper warn on first launch. iOS releases carry a simulator build; signed device builds need an Apple developer team (`DEVELOPMENT_TEAM`) and are built locally (`cargo tauri ios build` with your team set in `tauri.conf.json`).
+
 ---
 
 ## 🧩 Customizing for Your App
@@ -179,7 +193,7 @@ Bundles are written to `target/release/bundle/`. The desktop build does not prec
 1. Rename the workspace and metadata in [`Cargo.toml`](Cargo.toml), `[[workspace.metadata.leptos]]` and `wrangler.toml`.
 2. Replace `Item` and `ItemCollection` in [`crates/shared/src/models.rs`](crates/shared/src/models.rs) with your domain models.
 3. Add pages: add a variant to `AppPage` and a route in [`crates/app/src/lib.rs`](crates/app/src/lib.rs). Use `SsrMode::Static(StaticRoute::new())` for anything that should be pre-rendered, and give it a `PageMeta`.
-4. Update `manifest.json`, `tauri.conf.json`, the `_headers` CSP (add any hosts you really need) and the `storage` namespace in `crates/app/src/storage.rs`.
+4. `tauri.conf.json` starts with `productName` set to the project name and `identifier` set to `com.example.<project-name>`, which keeps the app's data folder and Android package separate from other apps. Change the `com.example` part to your own reverse domain before publishing. Then update `manifest.json`, the window title in `tauri.conf.json`, the `_headers` CSP (add any hosts you really need) and the `storage` namespace in `crates/app/src/storage.rs`.
 
 ---
 
