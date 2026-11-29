@@ -61,7 +61,7 @@ base64 = "0.22"
 sha2 = "0.10"
 shared = { path = "crates/shared" }
 app = { path = "crates/app" }
-# {% if include_tauri_desktop %}
+# {% if include_desktop %}
 tauri = { version = "2", features = ["config-toml"] }
 tauri-build = { version = "2", features = ["config-toml"] }
 # {% endif %}

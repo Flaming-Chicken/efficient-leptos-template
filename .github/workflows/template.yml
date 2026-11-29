@@ -26,7 +26,7 @@ jobs:
           # Edge: the pure serverless site that replaced efficient-leptos-edge-template,
           # with every other option off as well.
           - mode: edge
-            defines: "-d include_tauri_desktop=false -d include_pwa=false -d include_cloudflare_pages=false"
+            defines: "-d include_desktop=false -d include_pwa=false -d include_cloudflare_pages=false"
     steps:
       - uses: actions/checkout@v7
       - name: Configure Private Git Auth (Optional)
@@ -59,7 +59,7 @@ jobs:
         if: matrix.mode == 'edge'
         working-directory: ${{ runner.temp }}/scaffold-check
         run: |
-          for path in crates/desktop crates/app/src/tauri_bridge.rs Trunk.toml; do
+          for path in crates/desktop crates/app/src/tauri_bridge.rs Trunk.toml .github/workflows/mobile.yml scripts/build-android.sh; do
             if [ -e "$path" ]; then
               echo "::error::edge mode left $path behind"; ls -la "$path"; exit 1
             fi
@@ -73,7 +73,7 @@ jobs:
             fail "edge mode left mobile toolchain targets"
           fi
           # Unrendered Liquid tags (the docs mention the flag by name on purpose).
-          if grep -rnE '\{%-?[^%]*include_tauri_desktop' .; then
+          if grep -rnE '\{%-?[^%]*include_' .; then
             fail "edge mode left Liquid tags unrendered"
           fi
       - name: Lint and test the generated project
@@ -81,6 +81,7 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
+          cargo fmt --all --check
           cargo clippy -p shared -p app -p ssg --all-targets --features app/ssr -- -D warnings
           cargo clippy -p app -p web --target wasm32-unknown-unknown --features app/hydrate,web/hydrate -- -D warnings
           if [ "${{ matrix.mode }}" = desktop ]; then

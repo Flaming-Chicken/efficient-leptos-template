@@ -9,9 +9,9 @@ pub mod components;
 #[cfg(feature = "ssr")]
 pub mod shell;
 pub mod storage;
-// {% if include_tauri_desktop %}
+// {%- if include_desktop %}
 pub mod tauri_bridge;
-// {% endif %}
+// {%- endif %}
 
 #[cfg(feature = "ssr")]
 pub use shell::shell;

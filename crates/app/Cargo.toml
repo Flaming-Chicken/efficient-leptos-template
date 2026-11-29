@@ -28,7 +28,7 @@ spodeian-leptos-ui = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { workspace = true }
-# {% if include_tauri_desktop %}
+# {% if include_desktop %}
 wasm-bindgen-futures = { workspace = true }
 # {% endif %}
 js-sys = { workspace = true }
@@ -38,7 +38,7 @@ js-sys = { workspace = true }
 [features]
 ssr = ["leptos/ssr", "leptos_router/ssr", "leptos_meta/ssr"]
 hydrate = ["leptos/hydrate"]
-# {% if include_tauri_desktop %}
+# {% if include_desktop %}
 csr = ["leptos/csr"]
 # {% endif %}
 

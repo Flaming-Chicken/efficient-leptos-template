@@ -2,7 +2,7 @@
 channel = "stable"
 targets = [
     "wasm32-unknown-unknown",
-    # {% if include_tauri_desktop %}
+    # {% if include_desktop and include_mobile %}
     "aarch64-linux-android",
     "armv7-linux-androideabi",
     "x86_64-linux-android",

@@ -13,16 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Service worker: `/fonts/` is served cache-first, like `/pkg/` (`_headers` already marks it immutable), and cache writes are kept alive with `waitUntil`.
 
 ### Added
-- **Edge mode** replaces `efficient-leptos-edge-template`: answering No to the Tauri prompt (`-d include_tauri_desktop=false`) generates a pure serverless edge site with no `crates/desktop`, Tauri bridge, `csr` features, Trunk shell, mobile scripts or mobile toolchain targets.
+- `include_mobile` prompt (asked only when the desktop runner is included): No drops the Android/iOS build scripts, mobile toolchain targets, iOS icons and the mobile CI check, which moved from `desktop.yml` to its own `mobile.yml`.
+- **Edge mode** replaces `efficient-leptos-edge-template`: answering No to the Tauri prompt (`-d include_desktop=false`) generates a pure serverless edge site with no `crates/desktop`, Tauri bridge, `csr` features, Trunk shell, mobile scripts or mobile toolchain targets.
 - Schema.org `WebApplication` JSON-LD and a `twitter:card` tag in every pre-rendered page (from the edge template).
 - `template.yml` CI generates the template in desktop and edge modes and lints and tests both; it is not copied into generated projects.
 
 ### Fixed
+- Generated projects failed their own `cargo fmt --check`: the Liquid tags in Rust comments left `// ` lines with a trailing space. The tags now strip it, and `template.yml` checks formatting.
+- The Cloudflare deploy step in `static.yml` is skipped when the project has no `wrangler.toml` (generated with `include_cloudflare_pages=false`), instead of failing.
 - `cargo generate` failed with "Substitution skipped, found invalid syntax" and created no files: workflows, `crates/shared/src/export.rs` and binary assets are now copied without Liquid substitution.
 - `CHANGELOG.md`, `CONTRIBUTING.md`, `Cargo.lock` and build output are no longer copied into generated projects (moved from `exclude` to `ignore`).
 - Generated projects take their own name in `wrangler.toml` and the `repository` URL instead of deploying over this template's Worker; this repo's own deploy passes `--name` from the repository name.
 
 ### Changed
+- The desktop prompt is named `include_desktop` (was `include_tauri_desktop`), matching `efficient-egui-template`.
 - Desktop-only CI (CSR lint, CSR browser tests, Android/iOS checks) moved to `desktop.yml`, which edge-mode projects do not get; `ci.yml` browser tests now run the `hydrate` build.
 - `scripts/build-web.sh` also requires `_headers`, `sw.js` and `manifest.json` when the project ships them (from the edge template).
 - `template-scaffold-check` CI now runs real `cargo generate` (defaults and every option off) instead of deleting crates to simulate it.

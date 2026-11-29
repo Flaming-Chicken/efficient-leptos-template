@@ -23,11 +23,17 @@ exclude = [
     "**/*.woff2",
 ]
 
-[placeholders.include_tauri_desktop]
+[placeholders.include_desktop]
 type = "bool"
 # false = pure serverless edge build: static SSR + WASM hydration only (no Tauri, CSR, Trunk or
 # mobile targets). This replaces the former efficient-leptos-edge-template.
-prompt = "Include the Tauri v2 desktop/mobile runner? (No = pure serverless edge site: static SSR + hydration only)"
+prompt = "Include the Tauri v2 desktop runner? (No = pure serverless edge site: static SSR + hydration only)"
+default = true
+
+# Tauri builds the mobile apps, so this is only asked when the desktop runner is included.
+[conditional.'include_desktop'.placeholders.include_mobile]
+type = "bool"
+prompt = "Include Android/iOS mobile support (build scripts, toolchain targets, CI check)?"
 default = true
 
 [placeholders.include_pwa]
@@ -40,13 +46,20 @@ type = "bool"
 prompt = "Include Cloudflare Pages deployment configuration (wrangler.toml, _headers, deploy.sh)?"
 default = true
 
-[conditional.'!include_tauri_desktop']
+[conditional.'!include_desktop']
 ignore = [
     "crates/desktop",
     "crates/app/src/tauri_bridge.rs",
     "crates/web/index.html",
     "Trunk.toml",
     ".github/workflows/desktop.yml",
+]
+
+# include_mobile is undefined when include_desktop is false; `||` stops before reading it.
+[conditional.'!include_desktop || !include_mobile']
+ignore = [
+    ".github/workflows/mobile.yml",
+    "crates/desktop/icons/ios",
     "scripts/build-android.sh",
     "scripts/build-android.ps1",
     "scripts/build-ios.sh",
