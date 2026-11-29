@@ -130,6 +130,13 @@ npx wrangler pages dev target/site   # or any static file server
 cargo tauri dev
 ```
 
+### Mobile (Tauri, Android and iOS)
+```bash
+bash scripts/build-android.sh --apk   # needs the Android SDK and NDK (ANDROID_HOME, NDK_HOME)
+bash scripts/build-ios.sh             # needs macOS with Xcode
+```
+The first run generates the native projects in `crates/desktop/gen/android` and `crates/desktop/gen/apple` (`cargo tauri android init` / `cargo tauri ios init`); commit them with the app. Use `cargo tauri android dev` or `cargo tauri ios dev` to run on a device or emulator.
+
 ### Tests
 ```bash
 # Native tests (server-rendering code and logic)

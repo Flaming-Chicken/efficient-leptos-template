@@ -1,39 +1,13 @@
 //! Safe, zero-unwrap runtime detection and IPC bridge helpers for Tauri v2 desktop webviews
 //! versus serverless web browsers.
 
-/// Returns `true` when running inside a Tauri v2 desktop webview (`window.__TAURI_INTERNALS__` or
-/// `window.__TAURI__`), and `false` on standard browsers or SSR hosts.
-pub fn is_tauri_desktop() -> bool {
-    #[cfg(target_arch = "wasm32")]
-    {
-        let Some(window) = web_sys::window() else {
-            return false;
-        };
-        let has_internals = js_sys::Reflect::get(
-            &window,
-            &wasm_bindgen::JsValue::from_str("__TAURI_INTERNALS__"),
-        )
-        .map(|val| !val.is_undefined() && !val.is_null())
-        .unwrap_or(false);
-        if has_internals {
-            return true;
-        }
-        js_sys::Reflect::get(&window, &wasm_bindgen::JsValue::from_str("__TAURI__"))
-            .map(|val| !val.is_undefined() && !val.is_null())
-            .unwrap_or(false)
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        false
-    }
-}
+pub use spodeian_web_utils::is_tauri_desktop;
 
 /// Returns a human-readable runtime target label identifying whether the UI is executing inside
 /// a Tauri v2 webview, a browser hydration session, or static SSR rendering.
 pub fn runtime_environment_label() -> &'static str {
     if is_tauri_desktop() {
-        "Tauri v2 Native Desktop Webview (IPC Enabled)"
+        "Tauri v2 Native Webview (IPC Enabled)"
     } else if cfg!(target_arch = "wasm32") {
         "WebAssembly Browser Hydration / SPA"
     } else {

@@ -1,4 +1,4 @@
-name: Desktop & Mobile (Tauri)
+name: Desktop (Tauri)
 
 on:
   push:

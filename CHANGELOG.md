@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `template.yml` CI generates the template in desktop and edge modes and lints and tests both; it is not copied into generated projects.
 
 ### Fixed
+- The mobile build scripts only compiled `crates/desktop` into a bare library with cargo-ndk/`cargo build`, which nothing could load: there was no Android or Xcode project. They now run `cargo tauri android|ios init` once and `cargo tauri android|ios build` (arguments pass through), producing installable APK/AAB/IPA files.
+- The About page called mobile builds "Native Desktop Webview"; it now says "Native Webview". Tauri detection reuses `spodeian_web_utils::is_tauri_desktop` instead of a local copy.
+- `mobile.yml` runs clippy with warnings denied (it ran `cargo check`, which let warnings through) and also checks the iOS device target, not only the simulator.
 - Generated projects failed their own `cargo fmt --check`: the Liquid tags in Rust comments left `// ` lines with a trailing space. The tags now strip it, and `template.yml` checks formatting.
 - The Cloudflare deploy step in `static.yml` is skipped when the project has no `wrangler.toml` (generated with `include_cloudflare_pages=false`), instead of failing.
 - `cargo generate` failed with "Substitution skipped, found invalid syntax" and created no files: workflows, `crates/shared/src/export.rs` and binary assets are now copied without Liquid substitution.

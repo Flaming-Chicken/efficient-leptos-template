@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
+# Builds the Android app (APK and AAB) with the Tauri CLI.
+# Needs the Android SDK and NDK (ANDROID_HOME and NDK_HOME set).
+# Arguments go to `cargo tauri android build`, e.g. `--apk --target aarch64`.
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-OUTPUT_DIR="${1:-target/android/jniLibs}"
-
-echo "============================================================"
-echo " Building Leptos Native Application for Android via cargo-ndk"
-echo "============================================================"
-
-if ! command -v cargo-ndk &> /dev/null; then
-    echo "cargo-ndk could not be found. Installing..."
-    cargo install cargo-ndk
+if ! cargo tauri --version &> /dev/null; then
+    echo "[*] Installing tauri-cli..."
+    cargo install tauri-cli --version "^2" --locked
 fi
 
-mkdir -p "$OUTPUT_DIR"
+# Generated once, then committed with the app.
+if [ ! -d crates/desktop/gen/android ]; then
+    echo "[*] Generating the Android project in crates/desktop/gen/android..."
+    cargo tauri android init
+fi
 
-echo "[*] Compiling crates/desktop for Android architectures..."
-cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o "$OUTPUT_DIR" build --package desktop --release
-
-echo "[+] Android build complete! Libraries emitted to: $OUTPUT_DIR"
+cargo tauri android build "$@"
+echo "[+] Android build complete: crates/desktop/gen/android/app/build/outputs/"

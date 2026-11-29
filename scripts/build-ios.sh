@@ -1,51 +1,24 @@
 #!/usr/bin/env bash
+# Builds the iOS app (IPA) with the Tauri CLI. Needs macOS with Xcode.
+# Arguments go to `cargo tauri ios build`, e.g. `--target aarch64-sim`.
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-OUTPUT_DIR="${1:-target/ios}"
-
-echo "============================================================"
-echo " Building efficient-leptos-template Tauri v2 for iOS"
-echo "============================================================"
-
-TARGETS=("aarch64-apple-ios" "aarch64-apple-ios-sim" "x86_64-apple-ios")
-
-for target in "${TARGETS[@]}"; do
-    if ! rustup target list --installed | grep -q "^${target}\$"; then
-        echo "[*] Installing missing target: ${target}..."
-        rustup target add "$target"
-    fi
-done
-
-mkdir -p "$OUTPUT_DIR/device"
-mkdir -p "$OUTPUT_DIR/simulator"
-
-for target in "${TARGETS[@]}"; do
-    echo "[*] Compiling crates/desktop for ${target}..."
-    cargo build --package desktop --lib --release --target "$target"
-done
-
-cp -f target/aarch64-apple-ios/release/libdesktop_lib.a "$OUTPUT_DIR/device/libLeptosDesktop.a" 2>/dev/null || true
-
-if command -v lipo &> /dev/null; then
-    echo "[*] Assembling universal simulator binary with lipo..."
-    lipo -create \
-        target/aarch64-apple-ios-sim/release/libdesktop_lib.a \
-        target/x86_64-apple-ios/release/libdesktop_lib.a \
-        -output "$OUTPUT_DIR/simulator/libLeptosDesktop.a"
-else
-    echo "[i] lipo not available. Preserving individual simulator slices."
-    cp -f target/aarch64-apple-ios-sim/release/libdesktop_lib.a "$OUTPUT_DIR/simulator/libLeptosDesktop_arm64.a" 2>/dev/null || true
-    cp -f target/x86_64-apple-ios/release/libdesktop_lib.a "$OUTPUT_DIR/simulator/libLeptosDesktop_x86_64.a" 2>/dev/null || true
+if [ "$(uname -s)" != "Darwin" ]; then
+    echo "[!] iOS builds need macOS with Xcode." >&2
+    exit 1
 fi
 
-if command -v xcodebuild &> /dev/null; then
-    echo "[*] Generating LeptosDesktop.xcframework via xcodebuild..."
-    rm -rf "$OUTPUT_DIR/LeptosDesktop.xcframework"
-    xcodebuild -create-xcframework \
-        -library "$OUTPUT_DIR/device/libLeptosDesktop.a" \
-        -library "$OUTPUT_DIR/simulator/libLeptosDesktop.a" \
-        -output "$OUTPUT_DIR/LeptosDesktop.xcframework"
-    echo "[+] Generated $OUTPUT_DIR/LeptosDesktop.xcframework"
+if ! cargo tauri --version &> /dev/null; then
+    echo "[*] Installing tauri-cli..."
+    cargo install tauri-cli --version "^2" --locked
 fi
 
-echo "[+] iOS build completed successfully! Output: $OUTPUT_DIR"
+# Generated once, then committed with the app.
+if [ ! -d crates/desktop/gen/apple ]; then
+    echo "[*] Generating the Xcode project in crates/desktop/gen/apple..."
+    cargo tauri ios init
+fi
+
+cargo tauri ios build "$@"
+echo "[+] iOS build complete: crates/desktop/gen/apple/build/"

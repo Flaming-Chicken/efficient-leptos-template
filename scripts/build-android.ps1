@@ -1,40 +1,30 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Builds the Leptos Tauri application as an Android shared library (.so) via cargo-ndk.
+    Builds the Android app (APK and AAB) with the Tauri CLI.
 .DESCRIPTION
-    Compiles for Android target architectures (arm64-v8a, armeabi-v7a, x86_64)
-    using cargo-ndk and places output libraries in the target directory.
-.PARAMETER OutputDir
-    Destination directory for compiled jniLibs. Defaults to "target/android/jniLibs".
+    Needs the Android SDK and NDK (ANDROID_HOME and NDK_HOME set). Generates the Android
+    project in crates/desktop/gen/android on first run; commit it with the app.
+    Arguments go to `cargo tauri android build`.
 .EXAMPLE
-    ./scripts/build-android.ps1
+    ./scripts/build-android.ps1 --apk --target aarch64
 #>
-param(
-    [string]$OutputDir = "target/android/jniLibs"
-)
-
 $ErrorActionPreference = "Stop"
+Set-Location (Join-Path $PSScriptRoot "..")
 
-Write-Host "============================================================"
-Write-Host " Building Leptos Native Application for Android via cargo-ndk"
-Write-Host "============================================================"
-
-# Ensure cargo-ndk is installed
-if (-not (Get-Command cargo-ndk -ErrorAction SilentlyContinue)) {
-    Write-Warning "cargo-ndk is not detected in PATH. Installing via 'cargo install cargo-ndk'..."
-    cargo install cargo-ndk
+cargo tauri --version *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[*] Installing tauri-cli..."
+    cargo install tauri-cli --version "^2" --locked
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# Verify ANDROID_NDK_HOME or NDK_HOME
-if (-not $env:ANDROID_NDK_HOME -and -not $env:NDK_HOME) {
-    Write-Warning "Neither ANDROID_NDK_HOME nor NDK_HOME is set."
-    Write-Warning "Ensure Android NDK is installed and ANDROID_NDK_HOME points to your NDK path (e.g. C:\Users\<User>\AppData\Local\Android\Sdk\ndk\<version>)."
+if (-not (Test-Path "crates/desktop/gen/android")) {
+    Write-Host "[*] Generating the Android project in crates/desktop/gen/android..."
+    cargo tauri android init
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
-
-Write-Host "[*] Compiling crates/desktop for Android architectures..."
-cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o $OutputDir build --package desktop --release
-
-Write-Host "[+] Android build complete! Libraries emitted to: $OutputDir"
+cargo tauri android build @args
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Host "[+] Android build complete: crates/desktop/gen/android/app/build/outputs/"
