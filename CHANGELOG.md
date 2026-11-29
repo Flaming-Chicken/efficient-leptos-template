@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `template.yml` CI generates the template in desktop and edge modes and lints and tests both; it is not copied into generated projects.
 
 ### Fixed
+- `cargo tauri dev` and `cargo tauri build` failed before compiling: Tauri runs `beforeDevCommand`/`beforeBuildCommand` from `crates/`, so `--config ../../Trunk.toml` pointed outside the project. It is now `../Trunk.toml`. CI never bundled the desktop app, so this went unnoticed until the release workflow did.
 - Every generated desktop app shared one Tauri identity (`com.yourdomain.appname`, "Leptos Desktop"), so their webview data folders and Android packages collided. `productName` and `identifier` now come from the project name (`com.example.<project-name>`).
 - This repo's Cloudflare deploy has failed since 2026-11-28: wrangler rejected the unrendered `name = "{{project-name}}"` before reading `--name`. The deploy step now fills in the name first, and it no longer requires the repository owner to be Spodeian, so generated projects with Cloudflare secrets deploy too.
 - The mobile build scripts only compiled `crates/desktop` into a bare library with cargo-ndk/`cargo build`, which nothing could load: there was no Android or Xcode project. They now run `cargo tauri android|ios init` once and `cargo tauri android|ios build` (arguments pass through), producing installable APK/AAB/IPA files.

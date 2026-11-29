@@ -288,6 +288,11 @@ jobs:
         with:
           tool: trunk,tauri-cli
 
+      # `tauri ios init` installs XcodeGen itself when it is missing, which fails when the CLI
+      # runs under Rosetta; installing it first skips that.
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
       # Device builds and IPA export need an Apple signing identity, so the release carries
       # a simulator build; README explains signed device builds.
       - name: Build the simulator app
