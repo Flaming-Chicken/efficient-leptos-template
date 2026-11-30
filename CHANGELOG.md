@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Generated projects take their own name in `wrangler.toml` and the `repository` URL instead of deploying over this template's Worker; this repo's own deploy passes `--name` from the repository name.
 
 ### Changed
+- spodeian-core v3.5.0: `shared::UndoStack` is now `spodeian_persist::UndoStack` (the same type the egui template uses) instead of a local copy, and `tauri_bridge::invoke_tauri_command` is now `spodeian_web_utils::invoke_tauri_command`, which returns `WebUtilsError` instead of `String` errors. `crates/app` no longer depends on `wasm-bindgen-futures`. Android and iOS logs now reach logcat and os_log.
 - `tauri.conf.json` no longer repeats the version: Tauri reads it from `crates/desktop/Cargo.toml`, which inherits the workspace version.
 - The desktop prompt is named `include_desktop` (was `include_tauri_desktop`), matching `efficient-egui-template`.
 - Desktop-only CI (CSR lint, CSR browser tests, Android/iOS checks) moved to `desktop.yml`, which edge-mode projects do not get; `ci.yml` browser tests now run the `hydrate` build.
