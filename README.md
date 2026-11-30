@@ -173,7 +173,7 @@ cargo tauri build
 Bundles are written to `target/release/bundle/`. The desktop build does not precache anything (the placeholders in `sw.js` are left unfilled), because assets are served by Tauri.
 
 ### Releases (`.github/workflows/release.yml`)
-Push a tag matching the workspace version in `Cargo.toml` (for example `git tag v0.2.3 && git push origin v0.2.3`). The workflow builds every release type the project includes and attaches them to a **draft** GitHub release for you to review and publish:
+Push a tag matching the workspace version in `Cargo.toml` (for example `git tag v0.3.0 && git push origin v0.3.0`). The workflow builds every release type the project includes and attaches them to a **draft** GitHub release for you to review and publish:
 
 | Release type | Artifact |
 |---|---|

@@ -6,7 +6,7 @@ members = ["crates/*"]
 [workspace.package]
 # Release version of the template as a whole (README, tags). Each crate inherits it via
 # `version.workspace = true`, and Tauri reads it from crates/desktop/Cargo.toml.
-version = "0.2.3"
+version = "0.3.0"
 authors = ["Liam <spodeian@proton.me>"]
 edition = "2024"
 license = "PolyForm-Noncommercial-1.0.0"
