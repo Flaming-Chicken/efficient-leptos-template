@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+The cargo-generate options are renamed (`include_desktop`, `include_mobile`); pass the new names with `-d`.
+
 ### Added
 - `release.yml`: a `v*` tag matching the workspace version builds every release type the project includes and attaches them to a draft GitHub release (a manual run uploads them as workflow artifacts only). Web: the site as a zip. Desktop: Tauri installers for Windows, macOS (arm64, x64) and Linux. Android: an APK, signed when the `ANDROID_KEYSTORE_*` secrets are set. iOS: a simulator build. A plan job skips the parts a project left out, and one publish job creates the release so parallel jobs never race.
 
@@ -22,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `template.yml` CI generates the template in desktop and edge modes and lints and tests both; it is not copied into generated projects.
 
 ### Fixed
+- `scripts/build-web.sh` failed with "binary `wasm-bindgen` already exists" whenever an older wasm-bindgen CLI was installed (for example restored from the CI cache after a wasm-bindgen update); it now replaces it.
 - `cargo tauri dev` and `cargo tauri build` failed before compiling: Tauri runs `beforeDevCommand`/`beforeBuildCommand` from `crates/`, so `--config ../../Trunk.toml` pointed outside the project. It is now `../Trunk.toml`. CI never bundled the desktop app, so this went unnoticed until the release workflow did.
 - Every generated desktop app shared one Tauri identity (`com.yourdomain.appname`, "Leptos Desktop"), so their webview data folders and Android packages collided. `productName` and `identifier` now come from the project name (`com.example.<project-name>`).
 - This repo's Cloudflare deploy has failed since 2026-11-28: wrangler rejected the unrendered `name = "{{project-name}}"` before reading `--name`. The deploy step now fills in the name first, and it no longer requires the repository owner to be Spodeian, so generated projects with Cloudflare secrets deploy too.
@@ -35,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Generated projects take their own name in `wrangler.toml` and the `repository` URL instead of deploying over this template's Worker; this repo's own deploy passes `--name` from the repository name.
 
 ### Changed
+- spodeian-core v3.5.0: `shared::UndoStack` is now `spodeian_persist::UndoStack` (the same type the egui template uses) instead of a local copy, and `tauri_bridge::invoke_tauri_command` is now `spodeian_web_utils::invoke_tauri_command`, which returns `WebUtilsError` instead of `String` errors. `crates/app` no longer depends on `wasm-bindgen-futures`. Android and iOS logs now reach logcat and os_log.
 - `tauri.conf.json` no longer repeats the version: Tauri reads it from `crates/desktop/Cargo.toml`, which inherits the workspace version.
 - The desktop prompt is named `include_desktop` (was `include_tauri_desktop`), matching `efficient-egui-template`.
 - Desktop-only CI (CSR lint, CSR browser tests, Android/iOS checks) moved to `desktop.yml`, which edge-mode projects do not get; `ci.yml` browser tests now run the `hydrate` build.

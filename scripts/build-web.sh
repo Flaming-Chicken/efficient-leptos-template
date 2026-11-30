@@ -23,7 +23,8 @@ fi
 WASM_BINDGEN_VERSION="$(cargo pkgid --quiet wasm-bindgen | sed 's/.*[@#]//')"
 if [ "$(installed_version wasm-bindgen --version)" != "$WASM_BINDGEN_VERSION" ]; then
     echo "==> Installing wasm-bindgen-cli $WASM_BINDGEN_VERSION (from Cargo.lock)"
-    cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked
+    # --force replaces an older CLI (from a cache or an earlier wasm-bindgen version).
+    cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked --force
 fi
 
 rustup target add wasm32-unknown-unknown >/dev/null 2>&1 || true

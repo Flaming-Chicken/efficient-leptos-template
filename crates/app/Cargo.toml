@@ -28,9 +28,6 @@ spodeian-leptos-ui = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = { workspace = true }
-# {% if include_desktop %}
-wasm-bindgen-futures = { workspace = true }
-# {% endif %}
 js-sys = { workspace = true }
 
 # Exactly one rendering mode per build; there is deliberately no default.

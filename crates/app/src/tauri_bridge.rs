@@ -15,62 +15,6 @@ pub fn runtime_environment_label() -> &'static str {
     }
 }
 
-/// Invokes a backend Tauri v2 command (`command`) with JSON arguments (`args_json`), returning
-/// the JSON-serialized response or an error when running outside a Tauri webview.
-pub async fn invoke_tauri_command(command: &str, args_json: &str) -> Result<String, String> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        use wasm_bindgen::JsCast;
-
-        let window = web_sys::window().ok_or_else(|| "Browser window unavailable".to_string())?;
-        let internals = js_sys::Reflect::get(
-            &window,
-            &wasm_bindgen::JsValue::from_str("__TAURI_INTERNALS__"),
-        )
-        .ok()
-        .filter(|v| !v.is_undefined() && !v.is_null())
-        .ok_or_else(|| "Not running inside a Tauri v2 webview".to_string())?;
-
-        let invoke_fn =
-            js_sys::Reflect::get(&internals, &wasm_bindgen::JsValue::from_str("invoke"))
-                .map_err(|_| "Failed to read __TAURI_INTERNALS__.invoke".to_string())?
-                .dyn_into::<js_sys::Function>()
-                .map_err(|_| "__TAURI_INTERNALS__.invoke is not callable".to_string())?;
-
-        let payload_src = if args_json.trim().is_empty() {
-            "{}"
-        } else {
-            args_json
-        };
-        let parsed_args = js_sys::JSON::parse(payload_src)
-            .map_err(|_| "Invalid JSON arguments for Tauri IPC".to_string())?;
-        let promise_val = invoke_fn
-            .call2(
-                &internals,
-                &wasm_bindgen::JsValue::from_str(command),
-                &parsed_args,
-            )
-            .map_err(|_| format!("Tauri command '{command}' invocation failed"))?;
-
-        let promise: js_sys::Promise = promise_val
-            .dyn_into()
-            .map_err(|_| "Tauri IPC call did not return a Promise".to_string())?;
-        let resolved = wasm_bindgen_futures::JsFuture::from(promise)
-            .await
-            .map_err(|_| format!("Tauri command '{command}' rejected"))?;
-
-        if resolved.is_undefined() || resolved.is_null() {
-            return Ok("null".to_string());
-        }
-        Ok(js_sys::JSON::stringify(&resolved)
-            .ok()
-            .and_then(|s| s.as_string())
-            .unwrap_or_else(|| "null".to_string()))
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let _ = (command, args_json);
-        Err("Tauri webview IPC is only callable from a wasm32 desktop webview".to_string())
-    }
-}
+/// Calls a Tauri v2 command with JSON arguments and returns its JSON result. Outside a Tauri
+/// webview it returns `WebUtilsError::Unavailable`.
+pub use spodeian_web_utils::invoke_tauri_command;
