@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+### Added
+- `include_api` prompt (asked when the Cloudflare configuration is kept, default yes): `crates/api`, a JSON API built with `axum` and served by the same Cloudflare Worker as the site, under `/api/*` only (`run_worker_first`), so pages stay static files. `GET /api/health` and `POST /api/items/summary`, with RFC 9457 problem responses, a 512 KiB body limit, a 1,000-item limit, and `no-store` / `nosniff` headers. Request and response types are in `shared::api`. `wrangler dev` now serves the site and the API together locally.
+- End-to-end tests (`e2e/`, Playwright) run in CI against the built site under `wrangler dev`: rendering without JavaScript, hydration without console errors, data surviving a reload, navigation, the 404 page, axe WCAG 2 A/AA checks on every page in every theme, and the API through the Workers runtime.
+- `TESTING.md`: the test layers, what each one proves, and how to run it.
+- Dependabot updates the end-to-end tooling (npm, grouped).
+
+### Fixed
+- Hydration panicked on every page of the web release, so the pre-rendered site never became interactive in production: the `<noscript>` notice sat before `<App/>` in `<body>`, where hydration starts, and browsers parse `<noscript>` content as text when scripting is on. The notice now renders inside the app with `inner_html`. The new end-to-end tests found this; the browser tests mount components directly and never hydrate the built pages.
+- Text contrast below WCAG AA (4.5:1) in all four themes: primary buttons, priority badges, the version badge, the Reset button, completed items (their opacity is gone; the strike-through marks them) and the green status text. New per-theme tokens `accent-text`, `danger-text`, `btn-primary-bg`, `btn-primary-hover`, `btn-primary-text` and `success-text` hold the compliant shades.
+- `crates/desktop/tests/smoke_tests.rs` still expected the old product name "Leptos Desktop".
+
 ## [0.3.0] - 2026-11-30
 
 The cargo-generate options are renamed (`include_desktop`, `include_mobile`); pass the new names with `-d`.

@@ -997,7 +997,7 @@ pub fn StorageModal(
                                         </li>
                                         <li>
                                             <strong>"IndexedDB Fallback: "</strong>
-                                            <span style="color: #10b981; font-weight: 600;">
+                                            <span style="color: var(--success-text); font-weight: 600;">
                                                 {if d.idb_active || d.fallback_tier_active {
                                                     "Active (Protected against RAM overfill)"
                                                 } else {

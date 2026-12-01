@@ -149,7 +149,7 @@ pub fn AboutPage(
                         <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
                             "IndexedDB Fallback"
                         </div>
-                        <div style="font-weight: 600; margin-top: 4px; color: #10b981;">
+                        <div style="font-weight: 600; margin-top: 4px; color: var(--success-text);">
                             {move || {
                                 if diag.get().idb_active || diag.get().fallback_tier_active {
                                     "Active (Protected against RAM overfill)"

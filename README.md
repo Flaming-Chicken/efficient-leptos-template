@@ -38,7 +38,7 @@ cargo generate --git https://github.com/Spodeian/efficient-leptos-template.git
 # Pure serverless edge site (no Tauri, CSR or mobile):
 cargo generate --git https://github.com/Spodeian/efficient-leptos-template.git -d include_desktop=false
 ```
-Interactive prompts in [`cargo-generate.toml`](cargo-generate.toml) let you choose desktop mode (Tauri v2 `crates/desktop`, CSR) or edge mode (web only), keep or drop Android/iOS support in desktop mode (`include_mobile`: mobile build scripts, toolchain targets and the `mobile.yml` CI check), and keep or exclude offline PWA assets (`sw.js`, `manifest.json`), and Cloudflare Pages configuration (`wrangler.toml`, `_headers`, `deploy.sh`).
+Interactive prompts in [`cargo-generate.toml`](cargo-generate.toml) let you choose desktop mode (Tauri v2 `crates/desktop`, CSR) or edge mode (web only), keep or drop Android/iOS support in desktop mode (`include_mobile`: mobile build scripts, toolchain targets and the `mobile.yml` CI check), and keep or exclude offline PWA assets (`sw.js`, `manifest.json`), and Cloudflare Pages configuration (`wrangler.toml`, `_headers`, `deploy.sh`). With the Cloudflare configuration kept, `include_api` adds `crates/api`, a JSON API served from the same Worker under `/api/*`.
 
 ### Option B: GitHub Template
 1. Click **"Use this template"** > **"Create a new repository"** on GitHub.
@@ -55,6 +55,8 @@ graph TD
     Web["crates/web<br/>(browser entry: hydrate or csr, static assets, PWA)"]
     Ssg["crates/ssg<br/>(pre-renders routes to static HTML)"]
     Desktop["crates/desktop<br/>(Tauri v2 shell)"]
+    Api["crates/api (optional)<br/>(JSON API on the Cloudflare Worker, /api/*)"]
+    Api --> Shared
 
     App --> Shared
     Web --> App
@@ -67,6 +69,7 @@ graph TD
 - **`crates/web`**: the wasm entry point (`hydrate()` or `start()`), `public/` assets (service worker, manifest, icons, self-hosted fonts, `_headers`) and the desktop Trunk `index.html`.
 - **`crates/ssg`**: a native binary that generates every static route to HTML plus `sitemap.xml` and `robots.txt`, then finalises the site: it fills the service-worker precache list and build ID, and the CSP script hashes in `_headers`.
 - **`crates/desktop`**: the Tauri v2 runner.
+- **`crates/api`** (optional): a JSON API (`axum` on Cloudflare Workers via `workers-rs`). The Worker serves `target/site` as static files and runs Rust only for `/api/*`, so pages stay static, fast and offline-capable while the API sits on the same origin with no CORS. Request and response types live in `shared::api`, so client and server cannot drift. Endpoints: `GET /api/health` and `POST /api/items/summary`; errors are RFC 9457 `application/problem+json`.
 
 ### Rendering modes
 
@@ -121,9 +124,10 @@ Hydration safety rule: the first client render must match the server HTML. Defau
 
 ### Web (pre-rendered release)
 ```bash
-bash scripts/build-web.sh        # builds target/site
-npx wrangler pages dev target/site   # or any static file server
+bash scripts/build-web.sh   # builds target/site
+npx wrangler dev            # site + /api/* on http://localhost:8787, as deployed
 ```
+Without `crates/api`, `npx wrangler dev --assets target/site` (or any static file server) serves the site.
 
 ### Desktop (Tauri, CSR)
 ```bash
@@ -144,7 +148,11 @@ cargo test --workspace --exclude desktop --features app/ssr
 
 # Browser tests (headless Chrome or Firefox, needs wasm-bindgen-cli matching Cargo.lock)
 cargo test -p web --features csr --tests --target wasm32-unknown-unknown
+
+# End-to-end tests (Playwright) against the built site and API
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
 ```
+[TESTING.md](TESTING.md) describes each test layer and what belongs in it.
 
 ### Lint (each rendering mode is checked separately)
 ```bash
@@ -152,6 +160,7 @@ cargo fmt --all -- --check && leptosfmt --check crates
 cargo clippy -p shared -p app -p ssg --all-targets --features app/ssr -- -D warnings
 cargo clippy -p app -p web --target wasm32-unknown-unknown --features app/hydrate,web/hydrate -- -D warnings
 cargo clippy -p app -p web --target wasm32-unknown-unknown --features app/csr,web/csr -- -D warnings
+cargo clippy -p api --all-targets -- -D warnings && cargo clippy -p api --target wasm32-unknown-unknown -- -D warnings
 ```
 
 ---
@@ -194,6 +203,7 @@ Run the workflow by hand (**Actions → Release → Run workflow**) to build eve
 2. Replace `Item` and `ItemCollection` in [`crates/shared/src/models.rs`](crates/shared/src/models.rs) with your domain models.
 3. Add pages: add a variant to `AppPage` and a route in [`crates/app/src/lib.rs`](crates/app/src/lib.rs). Use `SsrMode::Static(StaticRoute::new())` for anything that should be pre-rendered, and give it a `PageMeta`.
 4. `tauri.conf.json` starts with `productName` set to the project name and `identifier` set to `com.example.<project-name>`, which keeps the app's data folder and Android package separate from other apps. Change the `com.example` part to your own reverse domain before publishing. Then update `manifest.json`, the window title in `tauri.conf.json`, the `_headers` CSP (add any hosts you really need) and the `storage` namespace in `crates/app/src/storage.rs`.
+5. **Add API endpoints** (projects with `crates/api`): put the request and response types in [`crates/shared/src/api.rs`](crates/shared/src/api.rs), so the client and the server share them; add the handler and its route in [`crates/api/src/lib.rs`](crates/api/src/lib.rs), returning `ApiError` for failures so every error is an RFC 9457 problem; then add its cases to [`crates/api/tests/api_tests.rs`](crates/api/tests/api_tests.rs). Storage (KV, D1, R2) is a binding in `wrangler.toml`, read from `env` in `crates/api/src/worker.rs` and passed to the router as state, so the routes stay testable without Cloudflare.
 
 ---
 
@@ -210,18 +220,7 @@ Run the workflow by hand (**Actions → Release → Run workflow**) to build eve
 
 ## 🧪 Testing & Quality Assurance
 
-| Test Suite | Location | Verified Host Count & Purpose |
-|---|---|---|
-| App unit tests | `crates/app/src/components/telemetry_viewer.rs` | `2` unit tests for telemetry uptime & relative age formatting |
-| App integration & SSR tests | `crates/app/tests/app_tests.rs` | `18` tests covering state mutations, storage diagnostics, working-set spillover, SSR `<ErrorFallbackView>` / `<AboutPage>` / `<AnalyticsPage>`, `THEME_PREPAINT_SCRIPT` parity, `UndoStack`, and WCAG AA contrast enforcement |
-| Desktop Tauri & IPC tests | `crates/desktop/tests/smoke_tests.rs` | `2` tests validating Tauri context metadata (`test_desktop_smoke`) and native Rayon backend IPC commands (`test_desktop_ipc_commands`) |
-| Shared unit & property tests | `crates/shared/tests/shared_tests.rs` | `17` tests (including `proptest` suites for `u64` BSON bit-preservation, schema migration, RFC 4180 CSV round-trips, HTML delimiter escaping, `UndoStack`, SVG/HTML/`#state=` exports, theme cycles, and `spodeian-parallel` sweep / WGSL CPU parity) |
-| SSG unit tests | `crates/ssg/src/main.rs` | `5` tests validating delegated `spodeian_web_utils::pwa` CSP script hashing, precache URLs, nonce stripping, and `sitemap.xml` / `robots.txt` generation |
-| Web native smoke test | `crates/web/tests/smoke_tests.rs` | `1` native smoke test (`43` native tests excluding `desktop`, **`45` full workspace host tests** including `desktop`) |
-| Web browser tests | `crates/web/tests/{routing,storage,wasm}_tests.rs` | Headless Chrome/Firefox DOM, routing, and IndexedDB persistence suites (`--target wasm32-unknown-unknown`) |
-| Example & Benchmarks | `crates/shared/examples/state_interchange_and_report.rs`, `crates/shared/benches/serialization_benchmarks.rs` | Runnable interchange report example & Criterion benchmarks for 100-item JSON, CSV, and compressed BSON export |
-
-CI also builds the pre-rendered release and checks that each page contains its content without JavaScript.
+[TESTING.md](TESTING.md) lists every test layer (unit and property, app, API, browser, end-to-end, benchmarks), what each one proves and how to run it. CI runs all of them on every push and pull request (benchmarks are compiled there, not timed).
 
 ---
 

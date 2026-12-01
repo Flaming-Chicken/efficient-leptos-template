@@ -6,7 +6,7 @@ members = ["crates/*"]
 [workspace.package]
 # Release version of the template as a whole (README, tags). Each crate inherits it via
 # `version.workspace = true`, and Tauri reads it from crates/desktop/Cargo.toml.
-version = "0.3.0"
+version = "0.4.0"
 authors = ["Liam <spodeian@proton.me>"]
 edition = "2024"
 license = "PolyForm-Noncommercial-1.0.0"
@@ -21,6 +21,11 @@ leptos_router = { version = "=0.8.17", default-features = false }
 leptos_meta = { version = "=0.8.7", default-features = false }
 # Default features are required: static route generation is compiled out without them.
 leptos_axum = { version = "=0.8.10" }
+# API Worker (crates/api). No default features: Tokio and hyper do not run on Workers.
+axum = { version = "0.8", default-features = false, features = ["json"] }
+worker = { version = "0.9", features = ["http", "axum"] }
+tower-service = "0.3"
+tower = { version = "0.5", features = ["util"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0"
