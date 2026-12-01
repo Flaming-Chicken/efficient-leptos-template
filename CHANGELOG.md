@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Hydration panicked on every page of the web release, so the pre-rendered site never became interactive in production: the `<noscript>` notice sat before `<App/>` in `<body>`, where hydration starts, and browsers parse `<noscript>` content as text when scripting is on. The notice now renders inside the app with `inner_html`. The new end-to-end tests found this; the browser tests mount components directly and never hydrate the built pages.
-- Text contrast below WCAG AA (4.5:1) in all four themes: primary buttons, priority badges, the version badge, the Reset button, completed items (their opacity is gone; the strike-through marks them) and the green status text. New per-theme tokens `accent-text`, `danger-text`, `btn-primary-bg`, `btn-primary-hover`, `btn-primary-text` and `success-text` hold the compliant shades.
+- Text contrast below WCAG AA (4.5:1) in all four themes: primary buttons, priority badges, the version badge, the Reset button, completed items (their opacity is gone; the strike-through marks them), the green status text, and the storage warning banners, which kept a dark background and fixed colours in the light themes. New per-theme tokens `accent-text`, `danger-text`, `btn-primary-bg`, `btn-primary-hover`, `btn-primary-text` and `success-text` hold the compliant shades.
 - `crates/desktop/tests/smoke_tests.rs` still expected the old product name "Leptos Desktop".
 
 ## [0.3.0] - 2026-11-30

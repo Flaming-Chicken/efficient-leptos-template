@@ -324,10 +324,10 @@ pub fn App() -> impl IntoView {
                             let (alert_class, bg_style, border_style, text_msg) = if show_combined {
                                 (
                                     "banner-alert banner-danger",
-                                    "background: rgba(35, 20, 20, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--danger);",
                                     view! {
-                                        <span style="color: rgb(255, 120, 120);">
+                                        <span style="color: var(--danger-text);">
                                             <strong>"Storage Warning: "</strong>
                                             "Running in ephemeral storage and quota is full."
                                         </span>
@@ -337,10 +337,10 @@ pub fn App() -> impl IntoView {
                             } else if show_ephemeral {
                                 (
                                     "banner-alert banner-warning",
-                                    "background: rgba(35, 28, 15, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--warning);",
                                     view! {
-                                        <span style="color: rgb(255, 200, 80);">
+                                        <span style="color: var(--warning);">
                                             <strong>"Ephemeral Storage: "</strong>
                                             "Browser may clear local data under storage pressure."
                                         </span>
@@ -350,10 +350,10 @@ pub fn App() -> impl IntoView {
                             } else {
                                 (
                                     "banner-alert banner-warning",
-                                    "background: rgba(35, 28, 15, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--warning);",
                                     view! {
-                                        <span style="color: rgb(255, 200, 80);">
+                                        <span style="color: var(--warning);">
                                             <strong>"Quota Exceeded: "</strong>
                                             "Data migrated to IndexedDB fallback tier."
                                         </span>

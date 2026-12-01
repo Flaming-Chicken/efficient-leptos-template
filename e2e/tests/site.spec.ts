@@ -75,10 +75,16 @@ for (const theme of themes) {
     test(`${path} in the ${theme} theme has no detectable accessibility violations`, async ({
       page,
     }) => {
-      await page.addInitScript((t) => localStorage.setItem("serverless_leptos_theme", t), theme);
+      await page.addInitScript((t) => {
+        localStorage.setItem("serverless_leptos_theme", t);
+        // Report storage as evictable so the storage warning banner always renders and is
+        // checked too (whether a browser grants persistence varies between machines).
+        StorageManager.prototype.persisted = async () => false;
+      }, theme);
       await page.goto(path);
       await ready(page);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.getByRole("button", { name: "Request Persistence" })).toBeVisible();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
       expect(results.violations).toEqual([]);
     });
