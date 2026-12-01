@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TESTING.md`: the test layers, what each one proves, and how to run it.
 - Dependabot updates the end-to-end tooling (npm, grouped).
 
+### Changed
+- spodeian-core v3.5.1 (no change for this template; it fixes a crash in egui web apps).
+
 ### Fixed
 - Hydration panicked on every page of the web release, so the pre-rendered site never became interactive in production: the `<noscript>` notice sat before `<App/>` in `<body>`, where hydration starts, and browsers parse `<noscript>` content as text when scripting is on. The notice now renders inside the app with `inner_html`. The new end-to-end tests found this; the browser tests mount components directly and never hydrate the built pages.
 - Text contrast below WCAG AA (4.5:1) in all four themes: primary buttons, priority badges, the version badge, the Reset button, completed items (their opacity is gone; the strike-through marks them) and the green status text. New per-theme tokens `accent-text`, `danger-text`, `btn-primary-bg`, `btn-primary-hover`, `btn-primary-text` and `success-text` hold the compliant shades.
