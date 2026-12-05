@@ -156,6 +156,9 @@ pub fn ItemList(
 
     view! {
         <div class="content-container">
+            // The metrics speak for themselves visually; screen readers and search engines still
+            // need the page's one top-level heading.
+            <h1 class="sr-only">"Dashboard"</h1>
             // Statistics Summary Banner
             <div class="metrics-grid">
                 <div class="metric-card">

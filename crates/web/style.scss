@@ -90,6 +90,13 @@ $theme-tokens: (
     "danger": #da3633,
     "danger-hover": #f85149,
     "danger-bg": rgba(218, 54, 51, 0.15),
+    // Text and button shades that meet WCAG AA (4.5:1) on this theme's surfaces.
+    "accent-text": #58a6ff,
+    "danger-text": #ff7b72,
+    "btn-primary-bg": #1f6feb,
+    "btn-primary-hover": #1158c7,
+    "btn-primary-text": #ffffff,
+    "success-text": #3fb950,
     "modal-backdrop": rgba(0, 0, 0, 0.75),
     "focus-ring-color": #58a6ff,
     "focus-ring-width": 2px,
@@ -110,11 +117,17 @@ $theme-tokens: (
     "success": #1a7f37,
     "success-hover": #2da44e,
     "success-bg": rgba(26, 127, 55, 0.1),
-    "warning": #9a6700,
+    "warning": #7d4e00,
     "warning-bg": rgba(154, 103, 0, 0.1),
     "danger": #cf222e,
     "danger-hover": #a40e26,
     "danger-bg": rgba(207, 34, 46, 0.1),
+    "accent-text": #0550ae,
+    "danger-text": #cf222e,
+    "btn-primary-bg": #0969da,
+    "btn-primary-hover": #1f883d,
+    "btn-primary-text": #ffffff,
+    "success-text": #047857,
     "modal-backdrop": rgba(15, 23, 42, 0.5),
     "focus-ring-color": #0969da,
     "focus-ring-width": 2px,
@@ -140,6 +153,12 @@ $theme-tokens: (
     "danger": #ff3333,
     "danger-hover": #ff6666,
     "danger-bg": rgba(255, 51, 51, 0.25),
+    "accent-text": #ffff00,
+    "danger-text": #ff6666,
+    "btn-primary-bg": #ffff00,
+    "btn-primary-hover": #ffff66,
+    "btn-primary-text": #000000,
+    "success-text": #66ff66,
     "modal-backdrop": rgba(0, 0, 0, 0.9),
     "focus-ring-color": #ffff00,
     "focus-ring-width": 3px,
@@ -165,6 +184,12 @@ $theme-tokens: (
     "danger": #cc0000,
     "danger-hover": #ee0000,
     "danger-bg": rgba(204, 0, 0, 0.2),
+    "accent-text": #0000cc,
+    "danger-text": #a00000,
+    "btn-primary-bg": #0000cc,
+    "btn-primary-hover": #0000ee,
+    "btn-primary-text": #ffffff,
+    "success-text": #006400,
     "modal-backdrop": rgba(0, 0, 0, 0.7),
     "focus-ring-color": #0000cc,
     "focus-ring-width": 3px,
@@ -331,7 +356,7 @@ html, body {
 .badge-tech {
     font-size: 0.7rem;
     background: var(--accent-bg);
-    color: var(--accent-primary);
+    color: var(--accent-text);
     padding: 0.15rem 0.5rem;
     border-radius: var(--radius-full);
     font-weight: 600;
@@ -502,7 +527,7 @@ a.nav-btn {
 }
 
 .nav-btn-danger {
-    color: var(--danger);
+    color: var(--danger-text);
 }
 
 .nav-btn-danger:hover {
@@ -671,12 +696,12 @@ a.nav-btn {
 }
 
 .btn-primary {
-    background: var(--accent-primary);
-    color: #ffffff;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
 }
 
 .btn-primary:hover {
-    background: var(--accent-hover);
+    background: var(--btn-primary-hover);
 }
 
 .btn-secondary {
@@ -814,7 +839,8 @@ a.nav-btn {
 }
 
 .item-completed {
-    opacity: 0.65;
+    // No opacity: it pulls all text below WCAG AA contrast. The strike-through and muted
+    // title mark completion instead.
     background: var(--bg-surface-elevated);
 }
 
@@ -866,10 +892,10 @@ a.nav-btn {
 .badge-success { border: 1px solid var(--success); color: var(--text-primary); }
 .badge-danger { border: 1px solid var(--danger); color: var(--text-primary); }
 
-.priority-low { background: var(--bg-subtle); color: var(--text-secondary); }
-.priority-medium { background: var(--accent-bg); color: var(--accent-primary); }
+.priority-low { background: var(--bg-subtle); color: var(--text-primary); }
+.priority-medium { background: var(--accent-bg); color: var(--accent-text); }
 .priority-high { background: var(--warning-bg); color: var(--warning); }
-.priority-critical { background: var(--danger-bg); color: var(--danger); }
+.priority-critical { background: var(--danger-bg); color: var(--danger-text); }
 
 .btn-delete {
     @include touch-target-accessible;

@@ -52,15 +52,6 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 <MetaTags />
             </head>
             <body>
-                <noscript>
-                    <div
-                        class="noscript-notice"
-                        role="note"
-                        style="padding: 0.75rem 1.25rem; text-align: center; border-bottom: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.9rem;"
-                    >
-                        "JavaScript and WebAssembly are disabled. You are viewing the static pre-rendered content; interactive editing and browser persistence require JavaScript."
-                    </div>
-                </noscript>
                 <App />
             </body>
         </html>

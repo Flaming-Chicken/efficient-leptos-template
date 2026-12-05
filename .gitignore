@@ -11,6 +11,7 @@ lcov.info
 # Cloudflare Pages / Workers
 .wrangler
 .dev.vars
+/crates/api/build
 
 # Binary Models, Audio, Columnar Datasets & Archives (Never commit to git)
 *.safetensors
@@ -43,3 +44,10 @@ desktop.ini
 # Node
 node_modules/
 package-lock.json
+
+# End-to-end tests (e2e/)
+# Committed: npm ci installs exactly what it lists.
+!/e2e/package-lock.json
+/e2e/node_modules
+/e2e/test-results
+/e2e/playwright-report

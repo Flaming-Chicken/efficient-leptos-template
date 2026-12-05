@@ -194,6 +194,11 @@ jobs:
         run: cargo clippy -p shared -p app -p ssg --all-targets --features app/ssr -- -D warnings
       - name: Clippy (hydration, wasm32)
         run: cargo clippy -p app -p web --target wasm32-unknown-unknown --features app/hydrate,web/hydrate -- -D warnings
+      - name: Clippy (API Worker, native and wasm32)
+        if: hashFiles('crates/api/Cargo.toml') != ''
+        run: |
+          cargo clippy -p api --all-targets -- -D warnings
+          cargo clippy -p api --target wasm32-unknown-unknown -- -D warnings
       - name: Check Rustdoc & Examples / Benches
         env:
           RUSTDOCFLAGS: "-D warnings"
@@ -319,3 +324,28 @@ jobs:
           test -s target/site/sitemap.xml
           test -s target/site/robots.txt
           ! grep -q 'nonce=' target/site/index.html
+      # End-to-end: a real browser against the built site (and API, when present), served by
+      # wrangler dev exactly as production serves it. See TESTING.md.
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Install end-to-end test dependencies
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run end-to-end tests
+        working-directory: e2e
+        run: |
+          # wrangler validates the Worker name; the template repo still has the placeholder.
+          if [ -f ../wrangler.toml ]; then sed -i "s/{{project-name}}/e2e-check/" ../wrangler.toml; fi
+          npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 14

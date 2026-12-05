@@ -1,4 +1,9 @@
 name = "{{project-name}}"
+# {%- if include_api %}
+# The API Worker (crates/api), built by [build] below. Static pages never run it: see
+# run_worker_first.
+main = "crates/api/build/index.js"
+# {%- endif %}
 compatibility_date = "2026-11-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
@@ -6,6 +11,13 @@ workers_dev = true
 [assets]
 directory = "target/site"
 not_found_handling = "404-page"
+# {%- if include_api %}
+# Files in target/site are served directly; only /api/* reaches the Worker.
+run_worker_first = ["/api/*"]
+
+[build]
+command = "cargo install worker-build@0.9.0 --locked && worker-build --release crates/api"
+# {%- endif %}
 
 [observability]
 enabled = true

@@ -59,7 +59,7 @@ jobs:
         if: matrix.mode == 'edge'
         working-directory: ${{ runner.temp }}/scaffold-check
         run: |
-          for path in crates/desktop crates/app/src/tauri_bridge.rs Trunk.toml .github/workflows/mobile.yml scripts/build-android.sh; do
+          for path in crates/desktop crates/app/src/tauri_bridge.rs Trunk.toml .github/workflows/mobile.yml scripts/build-android.sh crates/api; do
             if [ -e "$path" ]; then
               echo "::error::edge mode left $path behind"; ls -la "$path"; exit 1
             fi
@@ -88,3 +88,9 @@ jobs:
             cargo clippy -p app -p web --target wasm32-unknown-unknown --features app/csr,web/csr -- -D warnings
           fi
           cargo test -p shared
+          # Desktop mode keeps the Cloudflare configuration, so include_api defaults to yes.
+          if [ -d crates/api ]; then
+            cargo clippy -p api --all-targets -- -D warnings
+            cargo clippy -p api --target wasm32-unknown-unknown -- -D warnings
+            cargo test -p api
+          fi

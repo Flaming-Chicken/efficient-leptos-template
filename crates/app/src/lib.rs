@@ -135,6 +135,9 @@ fn target_is_editable_input(ev: &web_sys::KeyboardEvent) -> bool {
     }
 }
 
+/// Banner for visitors without JavaScript, who see the pre-rendered pages only.
+const NOSCRIPT_NOTICE: &str = r#"<div class="noscript-notice" role="note" style="padding: 0.75rem 1.25rem; text-align: center; border-bottom: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.9rem;">JavaScript and WebAssembly are disabled. You are viewing the static pre-rendered content; interactive editing and browser persistence require JavaScript.</div>"#;
+
 /// Root reactive Leptos application component shared across static SSR, hydration, and Tauri CSR.
 #[component]
 pub fn App() -> impl IntoView {
@@ -168,6 +171,10 @@ pub fn App() -> impl IntoView {
                 None => info!("No saved state; keeping the sample data"),
             }
             set_ready.set(true);
+            // A stable hook for end-to-end tests (e2e/) to wait on instead of sleeping.
+            if let Some(body) = document().body() {
+                let _ = body.set_attribute("data-client-ready", "true");
+            }
         });
     });
 
@@ -263,6 +270,9 @@ pub fn App() -> impl IntoView {
     view! {
         <Router>
             <div class="app-root" on:keydown=on_keydown tabindex="0">
+                // inner_html, not children: with scripting on, browsers parse <noscript> content
+                // as raw text, and hydrating real child elements there panics.
+                <noscript inner_html=NOSCRIPT_NOTICE></noscript>
                 // Accessible Skip Link for Keyboard Navigation (WCAG 2.4.1)
                 <a href="#main-content" class="skip-to-content">
                     "Skip to main content"
@@ -314,10 +324,10 @@ pub fn App() -> impl IntoView {
                             let (alert_class, bg_style, border_style, text_msg) = if show_combined {
                                 (
                                     "banner-alert banner-danger",
-                                    "background: rgba(35, 20, 20, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--danger);",
                                     view! {
-                                        <span style="color: rgb(255, 120, 120);">
+                                        <span style="color: var(--danger-text);">
                                             <strong>"Storage Warning: "</strong>
                                             "Running in ephemeral storage and quota is full."
                                         </span>
@@ -327,10 +337,10 @@ pub fn App() -> impl IntoView {
                             } else if show_ephemeral {
                                 (
                                     "banner-alert banner-warning",
-                                    "background: rgba(35, 28, 15, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--warning);",
                                     view! {
-                                        <span style="color: rgb(255, 200, 80);">
+                                        <span style="color: var(--warning);">
                                             <strong>"Ephemeral Storage: "</strong>
                                             "Browser may clear local data under storage pressure."
                                         </span>
@@ -340,10 +350,10 @@ pub fn App() -> impl IntoView {
                             } else {
                                 (
                                     "banner-alert banner-warning",
-                                    "background: rgba(35, 28, 15, 0.95);",
+                                    "background: var(--bg-surface);",
                                     "border: 1px solid var(--warning);",
                                     view! {
-                                        <span style="color: rgb(255, 200, 80);">
+                                        <span style="color: var(--warning);">
                                             <strong>"Quota Exceeded: "</strong>
                                             "Data migrated to IndexedDB fallback tier."
                                         </span>
