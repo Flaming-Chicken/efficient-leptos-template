@@ -21,3 +21,12 @@ allow = [
     # This workspace's own crates and other spodeian-core git dependencies.
     "PolyForm-Noncommercial-1.0.0",
 ]
+
+[advisories]
+version = 2
+yanked = "warn"
+# No fixed release was resolvable on 2026-12-06 (spodeian-meta PROGRESS.md, P2b-1). Remove each entry when fixed.
+ignore = [
+    { id = "RUSTSEC-2026-0592", reason = "no fix available yet: Stack overflow in `Url::origin()` on nested `blob:` URLs" },
+    { id = "RUSTSEC-2026-0594", reason = "no fix available yet: Private cookie nonces can repeat in processes that fork" },
+]
