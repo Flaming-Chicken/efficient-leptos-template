@@ -1,6 +1,7 @@
 //! Browser test: pages have real URLs. Deep links, link clicks and the back button all
 //! show the right page and title.
 #![cfg(target_arch = "wasm32")]
+#![recursion_limit = "512"]
 
 use wasm_bindgen::JsCast;
 use wasm_bindgen_test::*;
