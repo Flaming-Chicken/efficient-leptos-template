@@ -8,7 +8,7 @@
 #   - wasm-bindgen-cli, always the version in Cargo.lock
 set -euo pipefail
 
-CARGO_LEPTOS_VERSION="0.3.4"
+CARGO_LEPTOS_VERSION="0.3.6"
 SITE_DIR="target/site"
 
 cd "$(dirname "$0")/.."
